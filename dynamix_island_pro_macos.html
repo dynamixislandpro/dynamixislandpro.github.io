@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamix Island Pro — macOS</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --header-bg: rgba(10, 10, 11, 0.82);
+      --panel: #111113;
+      --panel-2: #17171a;
+      --seg-on: #2a2a2e;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.15);
+      --text: #ededef;
+      --copy-li: #c6c6ca;
+      --muted: #8b8b90;
+      --dim: #5d5d62;
+      --btn-bg: #f4f4f5;
+      --btn-fg: #0a0a0b;
+      --btn-hover: #ffffff;
+      --thumb-bg: #f4f4f5;
+      --pink: #ff4f79;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --blue: #3d9bff;
+      --green: #34c759;
+      --ease: cubic-bezier(.32, .72, 0, 1);
+      --spring: cubic-bezier(.34, 1.36, .64, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f5f5f7;
+      --header-bg: rgba(245, 245, 247, 0.84);
+      --panel: #ffffff;
+      --panel-2: #f0f0f3;
+      --seg-on: #ffffff;
+      --line: rgba(0, 0, 0, 0.08);
+      --line-2: rgba(0, 0, 0, 0.16);
+      --text: #111113;
+      --copy-li: #333338;
+      --muted: #5e5e66;
+      --dim: #8c8c94;
+      --btn-bg: #111113;
+      --btn-fg: #ffffff;
+      --btn-hover: #27272a;
+      --thumb-bg: #111113;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .28s var(--ease), color .28s var(--ease);
+      overflow-x: hidden;
+      width: 100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+    /* ---------- Header ---------- */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s, background-color .28s var(--ease);
+    }
+    header.scrolled { border-bottom-color: var(--line); }
+    .bar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .logo {
+      display: flex; align-items: center; gap: 9px;
+      font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .logo svg { display: block; flex-shrink: 0; }
+    .nav-right { display: flex; align-items: center; gap: 18px; min-width: 0; }
+    .menu { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .menu a { white-space: nowrap; }
+    .menu a:hover { color: var(--text); }
+    .menu .get { color: var(--text); font-weight: 500; }
+    @media (max-width: 720px) {
+      .menu a:not(.get) { display: none; }
+      .nav-right { gap: 12px; }
+    }
+
+    /* Theme & Language Controls */
+    .controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .ctrl-pill {
+      display: inline-flex; align-items: center;
+      height: 30px; padding: 2px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .ctrl-pill button {
+      border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 0 9px; height: 24px; border-radius: 6px;
+      cursor: pointer; transition: background .18s, color .18s;
+    }
+    .ctrl-pill button.on {
+      background: var(--seg-on);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    }
+    .theme-btn {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      display: grid; place-items: center;
+      cursor: pointer;
+      transition: background .18s, border-color .18s;
+      flex-shrink: 0;
+    }
+    .theme-btn:hover { border-color: var(--line-2); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      height: 46px; padding: 0 22px;
+      border-radius: 12px;
+      font-size: 15px; font-weight: 600;
+      transition: transform .2s var(--ease), background .2s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary-solid { background: var(--btn-bg); color: var(--btn-fg); }
+    .btn-primary-solid:hover { background: var(--btn-hover); }
+    .btn-ghost { color: var(--muted); padding: 0 6px; }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 92px 0 0; }
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+      max-width: 780px;
+    }
+    .hero h1 span { color: var(--dim); }
+    .hero .lead {
+      margin-top: 22px;
+      max-width: 540px;
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .hero .actions { margin-top: 34px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hero .meta { margin-top: 16px; font-size: 13px; color: var(--dim); }
+
+    html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .75s var(--ease), transform .75s var(--ease); }
+    html.js .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Laptop mockup ---------- */
+    .laptop { margin: 64px auto 0; max-width: 980px; width: 100%; }
+    .lid {
+      position: relative;
+      border-radius: 18px 18px 6px 6px;
+      background: #1c1c1e;
+      padding: 12px 12px 14px;
+      box-shadow: 0 0 0 1px #2a2a2d inset, 0 36px 72px -20px rgba(0, 0, 0, .45);
+    }
+    .screen {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 20% 110%, #3a2b56 0%, transparent 55%),
+        radial-gradient(90% 80% at 90% 100%, #5b2a3f 0%, transparent 55%),
+        linear-gradient(180deg, #17171f 0%, #24223a 100%);
+      transition: background .35s var(--ease);
+    }
+    html[data-theme="light"] .screen {
+      background:
+        radial-gradient(115% 90% at 16% 108%, #bfdbfe 0%, transparent 56%),
+        radial-gradient(95% 85% at 88% 102%, #DDD6FE 0%, transparent 56%),
+        linear-gradient(180deg, #dbeafe 0%, #eff6ff 52%, #f8fafc 100%);
+    }
+    .menubar {
+      position: absolute; inset: 0 0 auto 0; height: 26px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .86);
+      background: rgba(0, 0, 0, .18);
+      transition: background .28s var(--ease), color .28s var(--ease);
+    }
+    html[data-theme="light"] .menubar {
+      color: rgba(17, 17, 19, .88);
+      background: rgba(255, 255, 255, .52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .menubar svg { fill: currentColor; flex-shrink: 0; }
+    .menubar .l, .menubar .r { display: flex; gap: 14px; align-items: center; white-space: nowrap; }
+    .menubar .l b { font-weight: 700; }
+    .base {
+      height: 16px; margin: 0 -3%;
+      background: linear-gradient(180deg, #2c2c2f, #18181a);
+      border-radius: 0 0 14px 14px;
+      position: relative;
+    }
+    .base::after {
+      content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      width: 16%; height: 6px; border-radius: 0 0 8px 8px; background: #0f0f10;
+    }
+
+    .win {
+      position: absolute; left: 9%; top: 22%; width: 46%; height: 58%;
+      border-radius: 10px;
+      background: rgba(30, 30, 34, .82);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 20px 40px rgba(0, 0, 0, .4);
+      transition: background .28s var(--ease), box-shadow .28s var(--ease);
+    }
+    html[data-theme="light"] .win {
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .07) inset, 0 18px 40px rgba(15, 23, 42, .12);
+    }
+    .win::before {
+      content: ""; position: absolute; top: 12px; left: 12px; width: 44px; height: 10px;
+      background: radial-gradient(circle at 5px 5px, #ff5f57 4.5px, transparent 5px),
+                  radial-gradient(circle at 22px 5px, #febc2e 4.5px, transparent 5px),
+                  radial-gradient(circle at 39px 5px, #28c840 4.5px, transparent 5px);
+    }
+    .win .rows { position: absolute; left: 18px; right: 18px; top: 44px; display: grid; gap: 10px; }
+    .win .rows i { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .07); transition: background .28s var(--ease); }
+    html[data-theme="light"] .win .rows i { background: rgba(15, 23, 42, .08); }
+    .win .rows i:nth-child(2) { width: 82%; }
+    .win .rows i:nth-child(3) { width: 64%; }
+    .win .rows i:nth-child(4) { width: 90%; }
+    .win .rows i:nth-child(5) { width: 40%; }
+
+    /* ---------- Island (shared & responsive) ---------- */
+    .island {
+      position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      transform-origin: top center;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      width: 170px; height: 30px;
+      max-width: calc(100% - 20px);
+      border-radius: 0 0 14px 14px;
+      transition:
+        width .55s var(--spring),
+        height .55s var(--spring),
+        border-radius .55s var(--spring),
+        top .55s var(--spring);
+      z-index: 5;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+    }
+    .island.floating { top: 8px; border-radius: 999px; }
+    .island .content {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    .island .content.show { opacity: 1; transition: opacity .3s ease .2s; }
+    .island .content.col { flex-direction: column; align-items: stretch; justify-content: space-between; padding: 24px 20px 16px; gap: 10px; }
+
+    /* Responsive stage islands */
+    #musicIsland {
+      width: min(360px, calc(100% - 24px));
+      height: 160px;
+      border-radius: 0 0 26px 26px;
+    }
+    #volIsland {
+      width: min(368px, calc(100% - 20px));
+      height: 34px;
+      border-radius: 0 0 15px 15px;
+    }
+    #dlIsland, #styleIsland {
+      width: min(250px, calc(100% - 24px));
+      height: 30px;
+      border-radius: 0 0 14px 14px;
+    }
+
+    /* Notch-safe horizontal wings (Left Wing + Physical Camera Center Gap + Right Wing) */
+    .wing-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 0; }
+    .notch-gap { flex: 1; min-width: 72px; position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .notch-lens { width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle, #1e3a6e 25%, #07090f 75%); opacity: .75; }
+    .wing-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; flex-shrink: 0; }
+    .vol-track { width: 66px; height: 5px; }
+
+    .art {
+      width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0;
+      background: linear-gradient(140deg, #ff6a88 0%, #7a3cff 100%);
+    }
+    .art.lg { width: 48px; height: 48px; border-radius: 11px; }
+
+    .eq { display: flex; align-items: center; gap: 2.5px; height: 14px; flex-shrink: 0; }
+    .eq i {
+      width: 2.5px; height: 100%; border-radius: 2px; background: var(--pink);
+      transform-origin: center; animation: eq 1s ease-in-out infinite;
+    }
+    .eq i:nth-child(1) { animation-duration: .9s; }
+    .eq i:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
+    .eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.5s; }
+    .eq i:nth-child(4) { animation-duration: .8s; animation-delay: -.2s; }
+    .eq i:nth-child(5) { animation-duration: 1s; animation-delay: -.6s; }
+    @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+    .track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .track b { display: block; height: 100%; background: #fff; border-radius: 2px; }
+    .times { display: flex; justify-content: space-between; font-size: 10.5px; color: rgba(255, 255, 255, .45); font-variant-numeric: tabular-nums; margin-top: -6px; }
+    .ctrls { display: flex; justify-content: center; align-items: center; gap: 34px; }
+    .ctrls svg { fill: #fff; }
+
+    .ring { width: 18px; height: 18px; flex-shrink: 0; }
+    .ring circle { fill: none; stroke-width: 2.4; }
+    .ring .bg { stroke: rgba(255, 255, 255, .18); }
+    .ring .fg { stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .35s linear; }
+
+    .num { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .hero-caption {
+      margin: 22px auto 0; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+      font-size: 13px; color: var(--dim);
+    }
+    .hero-caption span { transition: color .3s; cursor: pointer; padding: 4px 2px; }
+    .hero-caption span.on { color: var(--text); font-weight: 500; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 128px 0 0; }
+    .sec-head h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12; letter-spacing: -0.03em; font-weight: 700;
+      max-width: 640px;
+    }
+    .sec-head p { margin-top: 16px; color: var(--muted); max-width: 560px; font-size: 17px; }
+
+    .feature {
+      display: grid; grid-template-columns: 1fr 1.1fr; gap: 72px; align-items: center;
+      padding: 68px 0; border-top: 1px solid var(--line);
+    }
+    .feature:first-of-type { margin-top: 56px; }
+    .feature.flip .copy { order: 2; }
+    @media (max-width: 860px) {
+      .feature { grid-template-columns: 1fr; gap: 36px; padding: 52px 0; }
+      .feature.flip .copy { order: 0; }
+    }
+    .copy h3 { font-size: 25px; letter-spacing: -0.02em; font-weight: 650; line-height: 1.2; }
+    .copy > p { margin-top: 12px; color: var(--muted); }
+    .copy ul { margin-top: 22px; list-style: none; border-top: 1px solid var(--line); }
+    .copy li {
+      padding: 12px 0; border-bottom: 1px solid var(--line);
+      font-size: 14.5px; color: var(--copy-li);
+      display: flex; gap: 14px;
+    }
+    .copy li em { font-style: normal; color: var(--dim); min-width: 96px; flex-shrink: 0; font-size: 13.5px; padding-top: 1px; }
+
+    .stage {
+      position: relative;
+      height: 300px;
+      width: 100%;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      transition: background-color .28s var(--ease), border-color .28s var(--ease);
+    }
+    .stage .strip {
+      position: absolute; inset: 0 0 auto 0; height: 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+      font-size: 11px; color: var(--dim);
+    }
+    .stage .island { top: 0; }
+    .stage .note {
+      position: absolute; left: 12px; right: 12px; bottom: 18px; text-align: center;
+      font-size: 12.5px; color: var(--dim);
+    }
+
+    /* Download cards in stage 3 */
+    .dl-cards {
+      position: absolute; left: 50%; top: 76px; transform: translateX(-50%);
+      width: min(250px, calc(100% - 28px));
+    }
+
+    /* volume demo */
+    .slider-wrap {
+      position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%);
+      width: min(240px, calc(100% - 32px));
+      display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px;
+    }
+    input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--thumb-bg); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+
+    /* Multi-activity Duo / Trio row */
+    .duo-row {
+      position: absolute; top: 0; left: 0; right: 0;
+      display: flex; align-items: flex-start; justify-content: center; gap: 8px;
+      padding: 0 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .duo-row .island {
+      position: relative; left: auto; transform: none;
+      width: min(236px, calc(100% - 88px));
+      height: 30px;
+      border-radius: 0 0 14px 14px;
+      flex-shrink: 1;
+    }
+    .bubble {
+      position: relative; top: 0;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #000;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      opacity: 0; transform: scale(.4);
+      transition: opacity .4s ease, transform .55s var(--spring);
+      box-shadow: 0 8px 20px rgba(0,0,0,.22);
+    }
+    .bubble.show { opacity: 1; transform: scale(1); }
+
+    .seg {
+      position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%);
+      display: flex; padding: 3px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
+      max-width: calc(100% - 24px);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-size: 13px; padding: 7px 16px; border-radius: 7px; cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s, color .2s;
+    }
+    .seg button.on { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+    /* ---------- Spec list ---------- */
+    .specs { margin-top: 56px; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 56px; border-top: 1px solid var(--line); }
+    @media (max-width: 760px) { .specs { grid-template-columns: 1fr; } }
+    .spec { padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 148px 1fr; gap: 16px; }
+    .spec h4 { font-size: 14px; font-weight: 600; }
+    .spec p { font-size: 14px; color: var(--muted); }
+
+    /* ---------- FAQ ---------- */
+    .faq { margin-top: 48px; border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary {
+      list-style: none; cursor: pointer; padding: 20px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      font-size: 16px; font-weight: 500;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--dim); font-size: 20px; font-weight: 300; flex-shrink: 0; transition: transform .3s var(--ease); }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { padding: 0 0 22px; color: var(--muted); max-width: 680px; font-size: 15px; }
+
+    /* ---------- CTA / Footer ---------- */
+    .cta { padding: 140px 0 110px; text-align: center; }
+    .cta h2 { font-size: clamp(30px, 4.5vw, 52px); letter-spacing: -0.035em; line-height: 1.08; font-weight: 700; }
+    .cta p { margin: 16px auto 32px; color: var(--muted); max-width: 460px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--dim); }
+    footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    /* ---------- Mobile Refinements (<= 640px & <= 480px) ---------- */
+    @media (max-width: 640px) {
+      .hero { padding: 56px 0 0; }
+      .hero .lead { font-size: 16.5px; margin-top: 16px; }
+      .hero .actions { margin-top: 26px; gap: 12px; }
+      .laptop { margin: 44px auto 0; }
+      .lid { padding: 8px 8px 10px; border-radius: 14px 14px 4px 4px; }
+      .menubar { height: 22px; padding: 0 8px; font-size: 10px; }
+      .menubar .l span { display: none; }
+      .menubar .l, .menubar .r { gap: 6px; }
+      .menubar .r span:first-child { display: none; }
+      .base { height: 12px; margin: 0 -2%; }
+
+      /* Scale hero island gracefully inside narrow phone screens */
+      #heroIsland {
+        transform: translateX(-50%) scale(0.76);
+        max-width: none;
+      }
+      .hero-caption { gap: 10px 14px; font-size: 12.5px; }
+
+      section { padding: 96px 0 0; }
+      .cta { padding: 108px 0 84px; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 18px; }
+      .bar { height: 56px; gap: 8px; }
+      .logo { font-size: 14px; gap: 7px; }
+      .logo svg { width: 22px; height: 12px; }
+      .menu .get { font-size: 13px; }
+      .ctrl-pill button { padding: 0 7px; font-size: 11px; }
+      .controls { gap: 6px; }
+
+      .hero .actions .btn { width: 100%; }
+      .hero .actions .btn-ghost { height: 38px; }
+
+      #heroIsland {
+        transform: translateX(-50%) scale(0.68);
+      }
+
+      .copy li { flex-direction: column; gap: 3px; }
+      .copy li em { min-width: 0; font-size: 12.5px; }
+
+      .stage { height: 288px; }
+      .stage .strip { font-size: 10.5px; padding: 0 10px; }
+      #musicIsland .content.col { padding: 18px 14px 14px; }
+      .ctrls { gap: 26px; }
+
+      /* Compact two-wing volume HUD for narrow 360px screens */
+      #volIsland .content { padding: 0 10px !important; }
+      .notch-gap { min-width: 38px; }
+      .vol-track { width: 46px; }
+      #volLabel { font-size: 11px !important; }
+
+      .spec { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="hdr">
+    <div class="container bar">
+      <a href="#" class="logo">
+        <svg width="26" height="14" viewBox="0 0 26 14"><rect width="26" height="14" rx="7" fill="#000" stroke="#3a3a3d"/><circle cx="19" cy="7" r="2.6" fill="#1d3a66"/></svg>
+        Dynamix Island Pro
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="#features" data-i18n="nav_features">Tính năng</a>
+          <a href="#specs" data-i18n="nav_specs">Thông số</a>
+          <a href="#faq" data-i18n="nav_faq">Câu hỏi</a>
+          <a href="./DynamixIslandPro-1.0.dmg" download="DynamixIslandPro-1.0.dmg" class="get" data-i18n="nav_download">Tải về</a>
+        </nav>
+        <div class="controls">
+          <div class="ctrl-pill" role="group" aria-label="Language">
+            <button id="langVi" class="on" onclick="setLang('vi')">VI</button>
+            <button id="langEn" onclick="setLang('en')">EN</button>
+          </div>
+          <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme" title="Light / Dark">
+            <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <div class="container hero">
+    <h1 class="reveal" data-i18n-html="hero_title">Vùng tai thỏ trên Mac,<br/><span>cuối cùng cũng có việc để làm.</span></h1>
+    <p class="lead reveal" data-i18n="hero_lead">Dynamix Island Pro hiển thị nhạc đang phát, âm lượng, tệp đang tải và đồng hồ hẹn giờ ngay ở đỉnh màn hình — giống cách Dynamic Island hoạt động trên iPhone.</p>
+    <div class="actions reveal">
+      <a href="./DynamixIslandPro-1.0.dmg" download="DynamixIslandPro-1.0.dmg" class="btn btn-primary-solid">
+        <svg width="15" height="18" viewBox="0 0 15 18" fill="currentColor"><path d="M12.4 9.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C3 4.4 1.5 5.3.7 6.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7 1.4 0 1.8.7 3 .7s2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.1-.8-2.1-3.7zM10.2 2.9c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.6-1.3z"/></svg>
+        <span data-i18n="hero_cta">Tải về cho macOS</span>
+      </a>
+      <a href="#features" class="btn btn-ghost" data-i18n="hero_more">Xem cách hoạt động ↓</a>
+    </div>
+    <div class="meta reveal" data-i18n="hero_meta">Miễn phí · Phiên bản 1.0 · macOS 14 Sonoma trở lên · Apple Silicon &amp; Intel</div>
+
+    <div class="laptop reveal">
+      <div class="lid">
+        <div class="screen">
+          <div class="menubar">
+            <div class="l"><svg width="12" height="14" viewBox="0 0 15 18"><path d="M12.4 9.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C3 4.4 1.5 5.3.7 6.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7 1.4 0 1.8.7 3 .7s2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.1-.8-2.1-3.7zM10.2 2.9c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.6-1.3z"/></svg><b>Finder</b><span>File</span><span>Edit</span><span>View</span></div>
+            <div class="r"><span>100%</span><span id="clock">CN 21:45</span></div>
+          </div>
+          <div class="win"><div class="rows"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="island" id="heroIsland"></div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <div class="hero-caption" id="heroCaption"></div>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features">
+    <div class="container">
+      <div class="sec-head reveal">
+        <h2 data-i18n="sec_feat_title">Mỗi tính năng làm đúng một việc, và làm cho tử tế.</h2>
+        <p data-i18n="sec_feat_sub">Không nhồi nhét một bảng điều khiển rối mắt. Đảo chỉ mở ra khi có tác vụ cần hiển thị, rồi thu gọn về mặc định.</p>
+      </div>
+
+      <!-- 1. Music -->
+      <div class="feature">
+        <div class="copy reveal">
+          <h3 data-i18n="f1_title">Nhạc đang phát</h3>
+          <p data-i18n="f1_desc">Tên bài, ca sĩ và ảnh bìa thật — kể cả khi nghe trên trình duyệt hay ứng dụng bên thứ ba. Sóng nhạc phân tích trực tiếp từ âm thanh hệ thống 6 dải tần nên nhảy đúng theo nhịp.</p>
+          <ul>
+            <li><em data-i18n="f1_l1_k">Nguồn</em><span data-i18n="f1_l1_v">Apple Music, Spotify, SimpMusic, YouTube Music, SoundCloud, VLC, IINA</span></li>
+            <li><em data-i18n="f1_l2_k">Điều khiển</em><span data-i18n="f1_l2_v">Phát / dừng tức thì theo âm thanh thật, chuyển bài, kéo thanh tiến trình để tua</span></li>
+            <li><em data-i18n="f1_l3_k">Đổi bài</em><span data-i18n="f1_l3_v">Tự bung nhẹ (Quick Peek) vài giây hiện ảnh bìa + tên bài mới, rồi thu gọn lại</span></li>
+            <li><em data-i18n="f1_l4_k">Mở app</em><span data-i18n="f1_l4_v">Bấm vào ảnh bìa để nhảy thẳng tới ứng dụng hoặc trình duyệt đang phát</span></li>
+          </ul>
+        </div>
+        <div class="stage reveal">
+          <div class="strip"><span>Spotify</span><span>21:45</span></div>
+          <div class="island" id="musicIsland">
+            <div class="content col show">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="art lg" id="mArt"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="mTitle">Đi Giữa Trời Rực Rỡ</div>
+                  <div style="font-size:12.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="mArtist">Ngô Lan Hương</div>
+                </div>
+                <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="track"><b id="mBar" style="width:30%;"></b></div>
+              <div class="times"><span id="mCur">1:04</span><span id="mLeft">-2:31</span></div>
+              <div class="ctrls">
+                <svg width="20" height="14" viewBox="0 0 20 14" style="cursor:pointer" onclick="prevSong()"><path d="M9 0v14L0 7zM19 0v14L10 7z"/></svg>
+                <svg width="16" height="18" viewBox="0 0 16 18" id="mPlay" style="cursor:pointer" onclick="togglePlay()"><rect x="1" width="5" height="18" rx="1"/><rect x="10" width="5" height="18" rx="1"/></svg>
+                <svg width="20" height="14" viewBox="0 0 20 14" style="cursor:pointer" onclick="nextSong()"><path d="M1 0v14l9-7zM10 0v14l9-7z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="note" data-i18n="f1_note">Thử bấm chuyển bài hoặc tạm dừng</div>
+        </div>
+      </div>
+
+      <!-- 2. Volume & System HUDs (Accurate Two-Wing Notch Layout!) -->
+      <div class="feature flip">
+        <div class="copy reveal">
+          <h3 data-i18n="f2_title">Âm lượng &amp; HUD giãn sang hai bên tai thỏ</h3>
+          <p data-i18n="f2_desc">Khi bấm phím âm lượng, độ sáng hay tắt tiếng, hộp thoại OSD vuông giữa màn hình của macOS được chặn hẳn — thay vào đó tai thỏ giãn ngang sang hai cánh trái &amp; phải, chừa trọn vùng camera vật lý ở giữa để không bao giờ che nội dung.</p>
+          <ul>
+            <li><em data-i18n="f2_l1_k">Hai cánh</em><span data-i18n="f2_l1_v">Cánh trái hiện biểu tượng &amp; nhãn, cánh phải hiện thanh kéo tương tác + phần trăm (hoặc dạng viên thuốc liền mạch ở chế độ Đảo nổi)</span></li>
+            <li><em data-i18n="f2_l2_k">Kiểu thanh</em><span data-i18n="f2_l2_v">4 phong cách: Decibel (vàng cam chuyển đỏ cam khi &gt; 78%), Glow phát sáng, Accent và White; tắt tiếng chuyển sang HUD Silent / Ring riêng</span></li>
+            <li><em data-i18n="f2_l3_k">Độ sáng</em><span data-i18n="f2_l3_v">Đồng bộ phím độ sáng phần cứng và cho phép kéo chuột chỉnh độ sáng trực tiếp trên đảo</span></li>
+            <li><em data-i18n="f2_l4_k">Hệ thống</em><span data-i18n="f2_l4_v">AirPods (% pin thật), Wi‑Fi ON/OFF, Bluetooth, Focus, AirDrop, Chia sẻ màn hình, Sạc pin &amp; Ổ khóa mở máy</span></li>
+          </ul>
+        </div>
+        <div class="stage reveal">
+          <div class="strip"><span data-i18n="f2_strip">Âm thanh · Chế độ Tai thỏ</span><span>21:45</span></div>
+          <div class="island" id="volIsland">
+            <div class="content show" style="padding:0 14px;" id="volContent">
+              <div class="wing-left">
+                <svg id="volIcon" width="15" height="14" viewBox="0 0 16 14" fill="#fff"><path d="M0 4.5h3.5L8 0v14L3.5 9.5H0z"/><path id="w1" d="M10 4.2a3.5 3.5 0 0 1 0 5.6" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path id="w2" d="M12.2 2a6.5 6.5 0 0 1 0 10" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+                <span id="volLabel" style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.76);">Sound</span>
+              </div>
+              <div class="notch-gap" title="Physical MacBook Camera Notch"><span class="notch-lens"></span></div>
+              <div class="wing-right" id="volRightWing">
+                <div class="track vol-track"><b id="volBar" style="width:62%;background:#ffb852;box-shadow:0 0 8px rgba(255,184,82,.55);transition:width .12s, background .2s;"></b></div>
+                <span class="num" id="volNum" style="width:32px;text-align:right;color:rgba(255,255,255,.85);">62%</span>
+              </div>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <span>0</span><input type="range" min="0" max="100" value="62" id="volRange"><span>100</span>
+          </div>
+          <div class="note" data-i18n="f2_note">Kéo về 0% để xem HUD Silent, hoặc kéo trên 78% để xem thanh Decibel đổi màu</div>
+        </div>
+      </div>
+
+      <!-- 3. Download & timer -->
+      <div class="feature">
+        <div class="copy reveal">
+          <h3 data-i18n="f3_title">Tải xuống và hẹn giờ</h3>
+          <p data-i18n="f3_desc">Tệp đang tải từ trình duyệt và đồng hồ đếm ngược trong app Đồng hồ đều hiện ở hai bên tai thỏ, không cần mở thêm cửa sổ nào khác.</p>
+          <ul>
+            <li><em data-i18n="f3_l1_k">Trình duyệt</em><span data-i18n="f3_l1_v">Safari, Chrome, Brave, Arc, Firefox — kèm dung lượng và tốc độ MB/s</span></li>
+            <li><em data-i18n="f3_l2_k">Thao tác</em><span data-i18n="f3_l2_v">Tạm dừng / tiếp tục, mở nhanh trong Finder, hoặc huỷ tải trực tiếp</span></li>
+            <li><em data-i18n="f3_l3_k">Trạng thái</em><span data-i18n="f3_l3_v">Phân biệt chính xác tệp tải hoàn tất và tệp bị huỷ giữa chừng</span></li>
+            <li><em data-i18n="f3_l4_k">Đồng hồ</em><span data-i18n="f3_l4_v">Đồng bộ trực tiếp cả Hẹn giờ (Timer) lẫn Bấm giờ (Stopwatch) từ Clock.app</span></li>
+          </ul>
+        </div>
+        <div class="stage reveal">
+          <div class="strip"><span>Downloads</span><span>21:45</span></div>
+          <div class="island" id="dlIsland">
+            <div class="content show">
+              <svg class="ring" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" id="dlRing" cx="10" cy="10" r="8" stroke="#3d9bff" stroke-dasharray="50.27" stroke-dashoffset="50.27"/></svg>
+              <span class="num" id="dlNum" style="color:#3d9bff;">0%</span>
+            </div>
+          </div>
+          <div class="dl-cards">
+            <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>bao-cao-q4.pdf</span><span id="dlState" style="color:var(--muted);">12.4 MB/s</span></div>
+              <div class="track" style="margin-top:9px;background:var(--line-2);"><b id="dlBar" style="width:0%;background:#3d9bff;transition:width .35s linear;"></b></div>
+            </div>
+            <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;font-size:13px;">
+              <span data-i18n="f3_timer_label">Hẹn giờ</span><span class="num" id="tmr" style="color:var(--orange);font-size:13px;">04:59</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Multiple activities -->
+      <div class="feature flip">
+        <div class="copy reveal">
+          <h3 data-i18n="f4_title">Nhiều việc cùng lúc</h3>
+          <p data-i18n="f4_desc">Khi vừa nghe nhạc vừa tải tệp, một bong bóng tròn tự chui ra từ cạnh phải. Khi có việc thứ ba chạy song song, bong bóng thứ hai xuất hiện ở cạnh trái.</p>
+          <ul>
+            <li><em data-i18n="f4_l1_k">Hai việc</em><span data-i18n="f4_l1_v">Tách bong bóng tròn bên phải (Duo Mode)</span></li>
+            <li><em data-i18n="f4_l2_k">Ba việc</em><span data-i18n="f4_l2_v">Thêm bong bóng tròn bên trái (Trio Mode)</span></li>
+            <li><em data-i18n="f4_l3_k">Tự ẩn</em><span data-i18n="f4_l3_v">Khi mở chính ứng dụng đang phát nhạc, đảo tự thu về mặc định giống iOS</span></li>
+          </ul>
+        </div>
+        <div class="stage reveal" id="duoStage">
+          <div class="strip"><span>Desktop</span><span>21:45</span></div>
+          <div class="duo-row">
+            <div class="bubble" id="bL"><svg class="ring" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7"/><circle class="fg" cx="10" cy="10" r="7" stroke="#3d9bff" stroke-dasharray="44" stroke-dashoffset="16"/></svg></div>
+            <div class="island">
+              <div class="content show"><div class="art"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="bubble" id="bR"><svg class="ring" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7"/><circle class="fg" cx="10" cy="10" r="7" stroke="#ff9f0a" stroke-dasharray="44" stroke-dashoffset="26"/></svg></div>
+          </div>
+          <div class="note" id="duoNote">1 hoạt động</div>
+        </div>
+      </div>
+
+      <!-- 5. Two styles -->
+      <div class="feature">
+        <div class="copy reveal">
+          <h3 data-i18n="f5_title">Tai thỏ, hoặc Đảo nổi</h3>
+          <p data-i18n="f5_desc">Trên MacBook có tai thỏ, đảo bám sát mép trên 0px và tự tính toán kích thước cụm camera. Trên màn hình rời hoặc iMac, bạn có thể chuyển sang viên thuốc nổi như iPhone.</p>
+          <ul>
+            <li><em data-i18n="f5_l1_k">Màn hình</em><span data-i18n="f5_l1_v">Màn hình chính, cố định trên 1 màn hình chọn riêng, hoặc đi theo con trỏ chuột</span></li>
+            <li><em data-i18n="f5_l2_k">Kích thước</em><span data-i18n="f5_l2_v">Tuỳ chỉnh tỉ lệ phóng, khoảng cách lề trên và độ nảy lò xo (Spring Bounce)</span></li>
+            <li><em data-i18n="f5_l3_k">Hiển thị</em><span data-i18n="f5_l3_v">Chọn hiện trên thanh Menu Bar, dưới Dock, hoặc ẩn khi xem toàn màn hình</span></li>
+          </ul>
+        </div>
+        <div class="stage reveal">
+          <div class="strip"><span data-i18n="f5_strip">Cài đặt</span><span>21:45</span></div>
+          <div class="island" id="styleIsland">
+            <div class="content show"><div class="art"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <div class="seg">
+            <button class="on" onclick="setStyle('notch', this)" data-i18n="f5_btn_notch">Tai thỏ</button>
+            <button onclick="setStyle('float', this)" data-i18n="f5_btn_float">Đảo nổi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPECS ================= -->
+  <section id="specs">
+    <div class="container">
+      <div class="sec-head reveal">
+        <h2 data-i18n="specs_title">Có gì trong bản 1.0</h2>
+        <p data-i18n="specs_sub">Viết 100% bằng Swift 6, SwiftUI và AppKit. Không Electron, không chạy ngầm tốn tài nguyên.</p>
+      </div>
+      <div class="specs reveal">
+        <div class="spec"><h4 data-i18n="sp1_k">Quyền riêng tư</h4><p data-i18n="sp1_v">Chấm xanh khi camera bật, chấm cam khi micro bật, chấm đỏ khi quay màn hình.</p></div>
+        <div class="spec"><h4 data-i18n="sp2_k">Cuộc gọi</h4><p data-i18n="sp2_v">Hiện thời lượng trực tiếp cho FaceTime, Zalo, Messenger, Zoom, Discord, Ghi âm.</p></div>
+        <div class="spec"><h4 data-i18n="sp3_k">Kéo thả tệp</h4><p data-i18n="sp3_v">Thả tệp lên đảo để giữ tạm, xem nhanh Quick Look, gửi AirDrop hoặc đổi sang PDF / PNG.</p></div>
+        <div class="spec"><h4 data-i18n="sp4_k">Clipboard</h4><p data-i18n="sp4_v">Lưu lịch sử văn bản và hình ảnh đã sao chép, dán lại nhanh trong một lần bấm.</p></div>
+        <div class="spec"><h4 data-i18n="sp5_k">Cử chỉ</h4><p data-i18n="sp5_v">Rê chuột vào để mở, rời chuột tự đóng, vuốt ngang ẩn tạm hoặc chuyển bài.</p></div>
+        <div class="spec"><h4 data-i18n="sp6_k">Hiệu năng</h4><p data-i18n="sp6_v">Chỉ lấy mẫu âm thanh khi có nhạc đang phát; tự ngắt bộ phân tích khi dừng.</p></div>
+        <div class="spec"><h4 data-i18n="sp7_k">Yêu cầu</h4><p data-i18n="sp7_v">macOS 14 Sonoma trở lên. Hoạt động mượt trên cả Apple Silicon lẫn Intel.</p></div>
+        <div class="spec"><h4 data-i18n="sp8_k">Quyền hệ thống</h4><p data-i18n="sp8_v">Trợ năng, Tự động hoá và Âm thanh hệ thống — hướng dẫn trực quan ngay lần mở đầu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <div class="container">
+      <div class="sec-head reveal"><h2 data-i18n="faq_title">Câu hỏi thường gặp</h2></div>
+      <div class="faq reveal">
+        <details>
+          <summary data-i18n="q1">Máy không có tai thỏ có dùng được không?</summary>
+          <p data-i18n="a1">Được. Trên MacBook không có tai thỏ hoặc màn hình rời, bạn có thể dùng chế độ Đảo nổi (viên thuốc lơ lửng giống iPhone) hoặc chế độ Tai thỏ sát mép trên tuỳ thích.</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">Vì sao app cần quyền Ghi âm thanh hệ thống?</summary>
+          <p data-i18n="a2">macOS yêu cầu quyền Screen &amp; System Audio Recording để đọc biên độ âm thanh đang phát. App chỉ dùng dữ liệu này để vẽ sóng nhạc 6 dải tần theo nhịp và nhận biết tức thì lúc dừng nhạc — tuyệt đối không ghi hình hay gửi dữ liệu ra ngoài.</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">Không hiện tên bài hát khi nghe trên trình duyệt?</summary>
+          <p data-i18n="a3">Hãy bật quyền Tự động hoá (Automation) cho trình duyệt bạn dùng trong System Settings → Privacy &amp; Security → Automation. Tên bài hát, ca sĩ và ảnh bìa sẽ tự động cập nhật.</p>
+        </details>
+        <details>
+          <summary data-i18n="q4">Mở file .dmg báo chưa xác minh nhà phát triển?</summary>
+          <p data-i18n="a4">Kéo Dynamix Island Pro vào thư mục Applications, sau đó giữ phím Control + click chuột vào biểu tượng app → chọn Open → Open ở lần đầu tiên.</p>
+        </details>
+        <details>
+          <summary data-i18n="q5">App có hao pin không?</summary>
+          <p data-i18n="a5">Rất thấp. Khi ở trạng thái nghỉ, đảo hoàn toàn tĩnh và gần như 0% CPU. Bộ phân tích phổ âm thanh chỉ kích hoạt khi thực sự có nhạc phát.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <div class="container cta reveal">
+    <h2 data-i18n="cta_title">Thử trên Mac của bạn.</h2>
+    <p data-i18n="cta_sub">Tải về, kéo vào Applications, cấp ba quyền hệ thống là sẵn sàng.</p>
+    <a href="./DynamixIslandPro-1.0.dmg" download="DynamixIslandPro-1.0.dmg" class="btn btn-primary-solid">
+      <svg width="15" height="18" viewBox="0 0 15 18" fill="currentColor"><path d="M12.4 9.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C3 4.4 1.5 5.3.7 6.7c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7 1.4 0 1.8.7 3 .7s2-1.1 2.7-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.1-.8-2.1-3.7zM10.2 2.9c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.6-1.3z"/></svg>
+      <span data-i18n="cta_btn">Tải Dynamix Island Pro</span>
+    </a>
+  </div>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Dynamix Island Pro</span>
+      <span data-i18n="footer_meta">Phiên bản 1.0 · macOS 14+</span>
+    </div>
+  </footer>
+
+  <script>
+    /* Safe storage wrapper (never crashes in strict WebViews or file://) */
+    function storeGet(k, fallback) {
+      try { return window.localStorage ? (localStorage.getItem(k) || fallback) : fallback; }
+      catch (_) { return fallback; }
+    }
+    function storeSet(k, v) {
+      try { if (window.localStorage) localStorage.setItem(k, v); }
+      catch (_) {}
+    }
+
+    document.documentElement.classList.add('js');
+
+    /* ---------- Theme Toggle (Dark / Light) ---------- */
+    function applyTheme(theme) {
+      const next = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      storeSet('dip_theme', next);
+      const sun = document.getElementById('iconSun');
+      const moon = document.getElementById('iconMoon');
+      if (sun) sun.style.display = next === 'dark' ? 'block' : 'none';
+      if (moon) moon.style.display = next === 'light' ? 'block' : 'none';
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    applyTheme(storeGet('dip_theme', 'dark'));
+
+    /* ---------- Bilingual i18n (VI / EN) ---------- */
+    const I18N = {
+      vi: {
+        page_title: 'Dynamix Island Pro cho macOS',
+        nav_features: 'Tính năng', nav_specs: 'Thông số', nav_faq: 'Câu hỏi', nav_download: 'Tải về',
+        hero_title: 'Vùng tai thỏ trên Mac,<br/><span>cuối cùng cũng có việc để làm.</span>',
+        hero_lead: 'Dynamix Island Pro hiển thị nhạc đang phát, âm lượng, tệp đang tải và đồng hồ hẹn giờ ngay ở đỉnh màn hình — giống cách Dynamic Island hoạt động trên iPhone.',
+        hero_cta: 'Tải về cho macOS', hero_more: 'Xem cách hoạt động ↓',
+        hero_meta: 'Miễn phí · Phiên bản 1.0 · macOS 14 Sonoma trở lên · Apple Silicon & Intel',
+        st_idle: 'Nghỉ', st_music: 'Nhạc', st_expanded: 'Mở rộng', st_volume: 'Âm lượng', st_airpods: 'AirPods', st_download: 'Tải xuống',
+        sec_feat_title: 'Mỗi tính năng làm đúng một việc, và làm cho tử tế.',
+        sec_feat_sub: 'Không nhồi nhét một bảng điều khiển rối mắt. Đảo chỉ mở ra khi có tác vụ cần hiển thị, rồi thu gọn về mặc định.',
+        f1_title: 'Nhạc đang phát',
+        f1_desc: 'Tên bài, ca sĩ và ảnh bìa thật — kể cả khi nghe trên trình duyệt hay ứng dụng bên thứ ba. Sóng nhạc phân tích trực tiếp từ âm thanh hệ thống 6 dải tần nên nhảy đúng theo nhịp.',
+        f1_l1_k: 'Nguồn', f1_l1_v: 'Apple Music, Spotify, SimpMusic, YouTube Music, SoundCloud, VLC, IINA',
+        f1_l2_k: 'Điều khiển', f1_l2_v: 'Phát / dừng tức thì theo âm thanh thật, chuyển bài, kéo thanh tiến trình để tua',
+        f1_l3_k: 'Đổi bài', f1_l3_v: 'Tự bung nhẹ (Quick Peek) vài giây hiện ảnh bìa + tên bài mới, rồi thu gọn lại',
+        f1_l4_k: 'Mở app', f1_l4_v: 'Bấm vào ảnh bìa để nhảy thẳng tới ứng dụng hoặc trình duyệt đang phát',
+        f1_note: 'Thử bấm chuyển bài hoặc tạm dừng',
+        f2_title: 'Âm lượng & HUD giãn sang hai bên tai thỏ',
+        f2_desc: 'Khi bấm phím âm lượng, độ sáng hay tắt tiếng, hộp thoại OSD vuông giữa màn hình của macOS được chặn hẳn — thay vào đó tai thỏ giãn ngang sang hai cánh trái & phải, chừa trọn vùng camera vật lý ở giữa để không bao giờ che nội dung.',
+        f2_l1_k: 'Hai cánh', f2_l1_v: 'Cánh trái hiện biểu tượng & nhãn, cánh phải hiện thanh kéo tương tác + phần trăm (hoặc dạng viên thuốc liền mạch ở chế độ Đảo nổi)',
+        f2_l2_k: 'Kiểu thanh', f2_l2_v: '4 phong cách: Decibel (vàng cam chuyển đỏ cam khi > 78%), Glow phát sáng, Accent và White; tắt tiếng chuyển sang HUD Silent / Ring riêng',
+        f2_l3_k: 'Độ sáng', f2_l3_v: 'Đồng bộ phím độ sáng phần cứng và cho phép kéo chuột chỉnh độ sáng trực tiếp trên đảo',
+        f2_l4_k: 'Hệ thống', f2_l4_v: 'AirPods (% pin thật), Wi‑Fi ON/OFF, Bluetooth, Focus, AirDrop, Chia sẻ màn hình, Sạc pin & Ổ khóa mở máy',
+        f2_strip: 'Âm thanh · Chế độ Tai thỏ',
+        f2_note: 'Kéo về 0% để xem HUD Silent, hoặc kéo trên 78% để xem thanh Decibel đổi màu',
+        f3_title: 'Tải xuống và hẹn giờ',
+        f3_desc: 'Tệp đang tải từ trình duyệt và đồng hồ đếm ngược trong app Đồng hồ đều hiện ở hai bên tai thỏ, không cần mở thêm cửa sổ nào khác.',
+        f3_l1_k: 'Trình duyệt', f3_l1_v: 'Safari, Chrome, Brave, Arc, Firefox — kèm dung lượng và tốc độ MB/s',
+        f3_l2_k: 'Thao tác', f3_l2_v: 'Tạm dừng / tiếp tục, mở nhanh trong Finder, hoặc huỷ tải trực tiếp',
+        f3_l3_k: 'Trạng thái', f3_l3_v: 'Phân biệt chính xác tệp tải hoàn tất và tệp bị huỷ giữa chừng',
+        f3_l4_k: 'Đồng hồ', f3_l4_v: 'Đồng bộ trực tiếp cả Hẹn giờ (Timer) lẫn Bấm giờ (Stopwatch) từ Clock.app',
+        f3_timer_label: 'Hẹn giờ',
+        dl_done_short: 'Xong', dl_done_full: 'Đã tải xong',
+        f4_title: 'Nhiều việc cùng lúc',
+        f4_desc: 'Khi vừa nghe nhạc vừa tải tệp, một bong bóng tròn tự chui ra từ cạnh phải. Khi có việc thứ ba chạy song song, bong bóng thứ hai xuất hiện ở cạnh trái.',
+        f4_l1_k: 'Hai việc', f4_l1_v: 'Tách bong bóng tròn bên phải (Duo Mode)',
+        f4_l2_k: 'Ba việc', f4_l2_v: 'Thêm bong bóng tròn bên trái (Trio Mode)',
+        f4_l3_k: 'Tự ẩn', f4_l3_v: 'Khi mở chính ứng dụng đang phát nhạc, đảo tự thu về mặc định giống iOS',
+        duo_1: '1 hoạt động', duo_2: '2 hoạt động — nhạc và hẹn giờ', duo_3: '3 hoạt động — thêm tải xuống',
+        f5_title: 'Tai thỏ, hoặc Đảo nổi',
+        f5_desc: 'Trên MacBook có tai thỏ, đảo bám sát mép trên 0px và tự tính toán kích thước cụm camera. Trên màn hình rời hoặc iMac, bạn có thể chuyển sang viên thuốc nổi như iPhone.',
+        f5_l1_k: 'Màn hình', f5_l1_v: 'Màn hình chính, cố định trên 1 màn hình chọn riêng, hoặc đi theo con trỏ chuột',
+        f5_l2_k: 'Kích thước', f5_l2_v: 'Tuỳ chỉnh tỉ lệ phóng, khoảng cách lề trên và độ nảy lò xo (Spring Bounce)',
+        f5_l3_k: 'Hiển thị', f5_l3_v: 'Chọn hiện trên thanh Menu Bar, dưới Dock, hoặc ẩn khi xem toàn màn hình',
+        f5_strip: 'Cài đặt', f5_btn_notch: 'Tai thỏ', f5_btn_float: 'Đảo nổi',
+        specs_title: 'Có gì trong bản 1.0',
+        specs_sub: 'Viết 100% bằng Swift 6, SwiftUI và AppKit. Không Electron, không chạy ngầm tốn tài nguyên.',
+        sp1_k: 'Quyền riêng tư', sp1_v: 'Chấm xanh khi camera bật, chấm cam khi micro bật, chấm đỏ khi quay màn hình.',
+        sp2_k: 'Cuộc gọi', sp2_v: 'Hiện thời lượng trực tiếp cho FaceTime, Zalo, Messenger, Zoom, Discord, Ghi âm.',
+        sp3_k: 'Kéo thả tệp', sp3_v: 'Thả tệp lên đảo để giữ tạm, xem nhanh Quick Look, gửi AirDrop hoặc đổi sang PDF / PNG.',
+        sp4_k: 'Clipboard', sp4_v: 'Lưu lịch sử văn bản và hình ảnh đã sao chép, dán lại nhanh trong một lần bấm.',
+        sp5_k: 'Cử chỉ', sp5_v: 'Rê chuột vào để mở, rời chuột tự đóng, vuốt ngang ẩn tạm hoặc chuyển bài.',
+        sp6_k: 'Hiệu năng', sp6_v: 'Chỉ lấy mẫu âm thanh khi có nhạc đang phát; tự ngắt bộ phân tích khi dừng.',
+        sp7_k: 'Yêu cầu', sp7_v: 'macOS 14 Sonoma trở lên. Hoạt động mượt trên cả Apple Silicon lẫn Intel.',
+        sp8_k: 'Quyền hệ thống', sp8_v: 'Trợ năng, Tự động hoá và Âm thanh hệ thống — hướng dẫn trực quan ngay lần mở đầu.',
+        faq_title: 'Câu hỏi thường gặp',
+        q1: 'Máy không có tai thỏ có dùng được không?',
+        a1: 'Được. Trên MacBook không có tai thỏ hoặc màn hình rời, bạn có thể dùng chế độ Đảo nổi (viên thuốc lơ lửng giống iPhone) hoặc chế độ Tai thỏ sát mép trên tuỳ thích.',
+        q2: 'Vì sao app cần quyền Ghi âm thanh hệ thống?',
+        a2: 'macOS yêu cầu quyền Screen & System Audio Recording để đọc biên độ âm thanh đang phát. App chỉ dùng dữ liệu này để vẽ sóng nhạc 6 dải tần theo nhịp và nhận biết tức thì lúc dừng nhạc — tuyệt đối không ghi hình hay gửi dữ liệu ra ngoài.',
+        q3: 'Không hiện tên bài hát khi nghe trên trình duyệt?',
+        a3: 'Hãy bật quyền Tự động hoá (Automation) cho trình duyệt bạn dùng trong System Settings → Privacy & Security → Automation. Tên bài hát, ca sĩ và ảnh bìa sẽ tự động cập nhật.',
+        q4: 'Mở file .dmg báo chưa xác minh nhà phát triển?',
+        a4: 'Kéo Dynamix Island Pro vào thư mục Applications, sau đó giữ phím Control + click chuột vào biểu tượng app → chọn Open → Open ở lần đầu tiên.',
+        q5: 'App có hao pin không?',
+        a5: 'Rất thấp. Khi ở trạng thái nghỉ, đảo hoàn toàn tĩnh và gần như 0% CPU. Bộ phân tích phổ âm thanh chỉ kích hoạt khi thực sự có nhạc phát.',
+        cta_title: 'Thử trên Mac của bạn.',
+        cta_sub: 'Tải về, kéo vào Applications, cấp ba quyền hệ thống là sẵn sàng.',
+        cta_btn: 'Tải Dynamix Island Pro',
+        footer_meta: 'Phiên bản 1.0 · macOS 14+'
+      },
+      en: {
+        page_title: 'Dynamix Island Pro for macOS',
+        nav_features: 'Features', nav_specs: 'Specs', nav_faq: 'FAQ', nav_download: 'Download',
+        hero_title: 'The notch on your Mac,<br/><span>finally put to good use.</span>',
+        hero_lead: 'Dynamix Island Pro brings Now Playing music, system volume wings, live downloads, and timers right to the top edge of your display — crafted natively like Dynamic Island on iPhone.',
+        hero_cta: 'Download for macOS', hero_more: 'See how it works ↓',
+        hero_meta: 'Free Download · Version 1.0 · macOS 14 Sonoma or later · Apple Silicon & Intel',
+        st_idle: 'Idle', st_music: 'Music', st_expanded: 'Expanded', st_volume: 'Volume', st_airpods: 'AirPods', st_download: 'Download',
+        sec_feat_title: 'Every feature does one job, and does it properly.',
+        sec_feat_sub: 'No cluttered control center jammed into your menu bar. It blooms when something matters, then gets out of your way.',
+        f1_title: 'Now Playing',
+        f1_desc: 'Real song titles, artists, and crisp album art — even from browsers and third-party players. A 6-band system audio analyzer drives the waveform to the actual beat.',
+        f1_l1_k: 'Sources', f1_l1_v: 'Apple Music, Spotify, SimpMusic, YouTube Music, SoundCloud, VLC, IINA',
+        f1_l2_k: 'Controls', f1_l2_v: 'Instant RMS-synced play / pause, track skip, and interactive scrub bar',
+        f1_l3_k: 'Track Peek', f1_l3_v: 'Gently blooms for a moment to reveal new song artwork & artist on track change',
+        f1_l4_k: 'Jump In', f1_l4_v: 'Click the album cover to jump straight back to the active music app or tab',
+        f1_note: 'Try skipping tracks or pausing playback',
+        f2_title: 'Volume & HUD wings around the physical notch',
+        f2_desc: 'Press volume, brightness, or mute and macOS’s bulky center OSD popup stays completely hidden. Instead, the notch stretches horizontally into left and right wings — leaving a safe center gap for your MacBook camera so nothing is ever clipped.',
+        f2_l1_k: 'Dual Wings', f2_l1_v: 'Icon & label on the left wing, interactive slider + percentage on the right wing (or a unified pill in Floating Island mode)',
+        f2_l2_k: 'Bar Styles', f2_l2_v: '4 styles: Decibel (warm amber shifting to glowing red-orange above 78%), luminous Glow, Accent, and White — plus a dedicated Silent / Ring HUD on mute',
+        f2_l3_k: 'Brightness', f2_l3_v: 'Syncs with hardware brightness keys and supports direct mouse dragging inside the HUD',
+        f2_l4_k: 'System', f2_l4_v: 'AirPods (real battery %), Wi‑Fi ON/OFF, Bluetooth, Focus, AirDrop, Screen Sharing, Charging & Unlock padlock',
+        f2_strip: 'Sound · MacBook Notch Mode',
+        f2_note: 'Drag to 0% to preview the Silent HUD, or above 78% to see the Decibel glow shift',
+        f3_title: 'Downloads & Clock timers',
+        f3_desc: 'Active browser downloads and macOS Clock countdowns sit neatly beside the notch without opening extra windows.',
+        f3_l1_k: 'Browsers', f3_l1_v: 'Safari, Chrome, Brave, Arc, Firefox — with live byte size & MB/s speed',
+        f3_l2_k: 'Actions', f3_l2_v: 'Pause / resume, reveal in Finder, or cancel the download directly',
+        f3_l3_k: 'Accuracy', f3_l3_v: 'Cleanly distinguishes completed files from cancelled downloads',
+        f3_l4_k: 'Clock Sync', f3_l4_v: 'Live sync for both Countdown Timers and Stopwatches from macOS Clock.app',
+        f3_timer_label: 'Timer',
+        dl_done_short: 'Done', dl_done_full: 'Complete',
+        f4_title: 'Multiple live activities',
+        f4_desc: 'Listen to music while downloading a file and a detached circular bubble emerges smoothly on the right. Start a third activity and a second bubble balances on the left.',
+        f4_l1_k: 'Two Tasks', f4_l1_v: 'Right detached circular bubble (Duo Mode)',
+        f4_l2_k: 'Three Tasks', f4_l2_v: 'Balanced left & right detached bubbles (Trio Mode)',
+        f4_l3_k: 'Auto-Hide', f4_l3_v: 'Collapses cleanly when the active music app itself is frontmost, just like iOS',
+        duo_1: '1 active task', duo_2: '2 tasks — music & timer', duo_3: '3 tasks — plus active download',
+        f5_title: 'MacBook Notch, or Floating Island',
+        f5_desc: 'On notched MacBooks, it sits flush at 0px along the top bezel with exact camera clearance. On external monitors or iMacs, switch to a floating iPhone pill.',
+        f5_l1_k: 'Displays', f5_l1_v: 'Lock to Main Display, pick a specific monitor, or follow your active cursor',
+        f5_l2_k: 'Physics', f5_l2_v: 'Customize size scale, top margin, and spring bounce elasticity',
+        f5_l3_k: 'Visibility', f5_l3_v: 'Show in Menu Bar, Dock, or automatically hide inside fullscreen apps',
+        f5_strip: 'Settings', f5_btn_notch: 'Notch', f5_btn_float: 'Floating Pill',
+        specs_title: 'What’s inside 1.0',
+        specs_sub: 'Built 100% natively with Swift 6, SwiftUI, and AppKit. No Electron, zero idle bloat.',
+        sp1_k: 'Privacy Dots', sp1_v: 'Green dot for active camera, orange for microphone, red for screen recording.',
+        sp2_k: 'Calls & Voice', sp2_v: 'Live call duration for FaceTime, Zalo, Messenger, Zoom, Discord, and Voice Memos.',
+        sp3_k: 'File Drop Shelf', sp3_v: 'Drop files onto the island for temporary holding, Quick Look, AirDrop, or PDF / PNG conversion.',
+        sp4_k: 'Clipboard', sp4_v: 'Automatic history for copied text and images with one-click paste back.',
+        sp5_k: 'Gestures', sp5_v: 'Hover to expand, move away to close, horizontal swipe to hide or skip tracks.',
+        sp6_k: 'Efficiency', sp6_v: 'Audio spectrum capture runs only while music plays and sleeps automatically on pause.',
+        sp7_k: 'Requirements', sp7_v: 'macOS 14 Sonoma or newer. Native support for Apple Silicon and Intel Macs.',
+        sp8_k: 'Permissions', sp8_v: 'Accessibility, Automation, and System Audio — guided step-by-step on first launch.',
+        faq_title: 'Frequently asked questions',
+        q1: 'Does it work on Macs or external monitors without a notch?',
+        a1: 'Yes. On non-notched Macs or external displays you can choose either the Floating Island pill (like iPhone) or the top-attached Notch style.',
+        q2: 'Why does it request System Audio / Screen Recording permission?',
+        a2: 'macOS uses ScreenCaptureKit for system audio loopback. Dynamix Island Pro reads only real-time audio levels to animate the 6-band beat waveform and detect instant pauses — nothing is ever recorded or sent anywhere.',
+        q3: 'Why isn’t the song title showing when playing from a web browser?',
+        a3: 'Enable Automation permission for your browser under System Settings → Privacy & Security → Automation so Dynamix Island Pro can read the active music tab title and fetch artwork.',
+        q4: 'macOS says the app is from an unidentified developer when opening the .dmg?',
+        a4: 'Drag Dynamix Island Pro into Applications, then Control-click the app icon → Open → Open once on first launch.',
+        q5: 'Does it affect battery life?',
+        a5: 'Barely measurable. When idle, the window is completely static (~0% CPU). Audio spectrum analysis runs strictly while music is playing.',
+        cta_title: 'Try it on your Mac.',
+        cta_sub: 'Download, drag to Applications, grant three permissions, and you’re set.',
+        cta_btn: 'Download Dynamix Island Pro',
+        footer_meta: 'Version 1.0 · macOS 14+'
+      }
+    };
+
+    let lang = storeGet('dip_lang', 'vi');
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
+    }
+
+    /* ---------- header border on scroll ---------- */
+    const hdr = document.getElementById('hdr');
+    addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+    /* ---------- reveal on scroll (with failsafe so nothing ever stays hidden) ---------- */
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }), { threshold: 0.08 });
+      revealEls.forEach((el, i) => {
+        if (el.closest('.hero')) {
+          setTimeout(() => el.classList.add('in'), 40 + i * 70);
+        } else {
+          io.observe(el);
+        }
+      });
+    } else {
+      revealEls.forEach(el => el.classList.add('in'));
+    }
+
+    /* ---------- live clock in menubar ---------- */
+    const daysVi = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    function tick() {
+      const d = new Date();
+      const dw = lang === 'en' ? daysEn[d.getDay()] : daysVi[d.getDay()];
+      document.getElementById('clock').textContent =
+        `${dw} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    /* ---------- hero island state machine ---------- */
+    const hero = document.getElementById('heroIsland');
+    const cap = document.getElementById('heroCaption');
+    const EQ = '<div class="eq"><i></i><i></i><i></i><i></i><i></i></div>';
+
+    function getStates() {
+      return [
+        { name: t('st_idle'), w: 170, h: 30, r: '0 0 14px 14px', html: '' },
+        { name: t('st_music'), w: 274, h: 30, r: '0 0 14px 14px', html: `<div class="content"><div class="art"></div>${EQ}</div>` },
+        { name: t('st_expanded'), w: 380, h: 156, r: '0 0 28px 28px', html: `
+            <div class="content col">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="art lg"></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">giá như</div><div style="font-size:12.5px;color:rgba(255,255,255,.55);">SOOBIN</div></div>
+                ${EQ}
+              </div>
+              <div class="track"><b style="width:46%;"></b></div>
+              <div class="ctrls">
+                <svg width="20" height="14" viewBox="0 0 20 14"><path d="M9 0v14L0 7zM19 0v14L10 7z"/></svg>
+                <svg width="16" height="18" viewBox="0 0 16 18"><rect x="1" width="5" height="18" rx="1"/><rect x="10" width="5" height="18" rx="1"/></svg>
+                <svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 0v14l9-7zM10 0v14l9-7z"/></svg>
+              </div>
+            </div>` },
+        { name: t('st_volume'), w: 368, h: 34, r: '0 0 15px 15px', html: `
+            <div class="content" style="padding:0 14px;">
+              <div class="wing-left">
+                <svg width="15" height="14" viewBox="0 0 16 14" fill="#fff"><path d="M0 4.5h3.5L8 0v14L3.5 9.5H0z"/><path d="M10 4.2a3.5 3.5 0 0 1 0 5.6M12.2 2a6.5 6.5 0 0 1 0 10" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+                <span style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.76);">Sound</span>
+              </div>
+              <div class="notch-gap"><span class="notch-lens"></span></div>
+              <div class="wing-right">
+                <div class="track" style="width:66px;height:5px;"><b style="width:74%;background:#ffb852;box-shadow:0 0 7px rgba(255,184,82,.5);"></b></div>
+                <span class="num" style="width:30px;text-align:right;">74%</span>
+              </div>
+            </div>` },
+        { name: t('st_airpods'), w: 334, h: 32, r: '0 0 14px 14px', html: `
+            <div class="content">
+              <span style="font-size:12px;font-weight:600;">AirPods Pro</span>
+              <span class="num" style="color:#34c759;">96%</span>
+            </div>` },
+        { name: t('st_download'), w: 268, h: 30, r: '0 0 14px 14px', html: `
+            <div class="content">
+              <svg class="ring" viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" cx="10" cy="10" r="8" stroke="#3d9bff" stroke-dasharray="50.27" stroke-dashoffset="18"/></svg>
+              <span class="num" style="color:#3d9bff;">64%</span>
+            </div>` },
+      ];
+    }
+
+    let si = 0, heroTimer;
+    function renderHeroCaptions() {
+      const states = getStates();
+      cap.innerHTML = states.map((s, i) => `<span data-i="${i}" class="${i === si ? 'on' : ''}">${s.name}</span>`).join('');
+    }
+    function showState(i) {
+      const states = getStates();
+      si = i % states.length;
+      const s = states[si];
+      const old = hero.querySelector('.content');
+      if (old) old.classList.remove('show');
+      setTimeout(() => {
+        hero.style.width = s.w + 'px';
+        hero.style.height = s.h + 'px';
+        hero.style.borderRadius = s.r;
+        hero.innerHTML = s.html;
+        requestAnimationFrame(() => {
+          const c = hero.querySelector('.content');
+          if (c) requestAnimationFrame(() => c.classList.add('show'));
+        });
+      }, old ? 160 : 0);
+      cap.querySelectorAll('span').forEach((el, k) => el.classList.toggle('on', k === si));
+    }
+    function loop() { clearInterval(heroTimer); heroTimer = setInterval(() => showState((si + 1) % 6), 2800); }
+    cap.addEventListener('click', e => { const i = e.target.dataset.i; if (i !== undefined) { showState(+i); loop(); } });
+
+    /* ---------- music demo ---------- */
+    const songs = [
+      { t: 'Đi Giữa Trời Rực Rỡ', a: 'Ngô Lan Hương', g: 'linear-gradient(140deg,#ffb347,#ff5e62)', d: 215 },
+      { t: 'giá như', a: 'SOOBIN', g: 'linear-gradient(140deg,#2c3e50,#4ca1af)', d: 211 },
+      { t: 'Ngày Rời Chuyến Bay', a: 'Minh Huy, Pinny', g: 'linear-gradient(140deg,#a18cd1,#fbc2eb)', d: 230 },
+    ];
+    let sIdx = 0, pos = 64, playing = true;
+    const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const mEq = document.querySelector('#musicIsland .eq');
+    function renderSong(animate) {
+      const s = songs[sIdx];
+      const els = ['mTitle', 'mArtist', 'mArt'].map(id => document.getElementById(id));
+      const apply = () => {
+        document.getElementById('mTitle').textContent = s.t;
+        document.getElementById('mArtist').textContent = s.a;
+        document.getElementById('mArt').style.background = s.g;
+      };
+      if (animate) {
+        els.forEach(e => { e.style.transition = 'opacity .18s, transform .18s'; e.style.opacity = 0; e.style.transform = 'translateX(-8px)'; });
+        setTimeout(() => {
+          apply();
+          els.forEach(e => { e.style.transform = 'translateX(8px)'; });
+          requestAnimationFrame(() => els.forEach(e => { e.style.transition = 'opacity .3s, transform .45s var(--spring)'; e.style.opacity = 1; e.style.transform = 'none'; }));
+        }, 180);
+      } else apply();
+    }
+    function renderPos() {
+      const d = songs[sIdx].d;
+      document.getElementById('mBar').style.width = (pos / d * 100) + '%';
+      document.getElementById('mCur').textContent = fmt(pos);
+      document.getElementById('mLeft').textContent = '-' + fmt(d - pos);
+    }
+    function nextSong() { sIdx = (sIdx + 1) % songs.length; pos = 0; renderSong(true); renderPos(); }
+    function prevSong() { sIdx = (sIdx - 1 + songs.length) % songs.length; pos = 0; renderSong(true); renderPos(); }
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById('mPlay').innerHTML = playing
+        ? '<rect x="1" width="5" height="18" rx="1"/><rect x="10" width="5" height="18" rx="1"/>'
+        : '<path d="M2 0l14 9-14 9z"/>';
+      mEq.querySelectorAll('i').forEach(i => i.style.animationPlayState = playing ? 'running' : 'paused');
+      mEq.style.opacity = playing ? 1 : .35;
+    }
+    renderSong(false); renderPos();
+    setInterval(() => { if (!playing) return; pos++; if (pos >= songs[sIdx].d) nextSong(); renderPos(); }, 1000);
+
+    /* ---------- accurate two-wing volume + silent + decibel demo ---------- */
+    const vr = document.getElementById('volRange');
+    function updateVolumeStage(v, bounce) {
+      const isl = document.getElementById('volIsland');
+      const icon = document.getElementById('volIcon');
+      const lbl = document.getElementById('volLabel');
+      const rightWing = document.getElementById('volRightWing');
+
+      if (v === 0) {
+        icon.innerHTML = '<path d="M2 2l12 10M8 1a4 4 0 0 1 4 4v3.2l1.5 1.8H2.5L4 8.2V5a4 4 0 0 1 1.4-3" stroke="#ff453a" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+        lbl.textContent = '';
+        rightWing.innerHTML = '<span style="font-size:12.5px;font-weight:600;color:#ff453a;">Silent</span>';
+      } else {
+        const hi = v > 78;
+        const barColor = hi ? '#ff6b40' : '#ffb852';
+        const glow = hi ? '0 0 10px rgba(255,107,64,.7)' : '0 0 7px rgba(255,184,82,.45)';
+        icon.innerHTML = `<path d="M0 4.5h3.5L8 0v14L3.5 9.5H0z" fill="#fff"/>
+          <path d="M10 4.2a3.5 3.5 0 0 1 0 5.6" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" style="opacity:${v > 5 ? 1 : 0}"/>
+          <path d="M12.2 2a6.5 6.5 0 0 1 0 10" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" style="opacity:${v > 50 ? 1 : 0}"/>`;
+        lbl.textContent = 'Sound';
+        rightWing.innerHTML = `
+          <div class="track vol-track"><b style="width:${v}%;background:${barColor};box-shadow:${glow};transition:width .1s, background .2s;"></b></div>
+          <span class="num" style="width:32px;text-align:right;color:rgba(255,255,255,.85);">${v}%</span>`;
+      }
+
+      if (bounce) {
+        isl.style.width = 'min(384px, calc(100% - 12px))';
+        clearTimeout(isl._t);
+        isl._t = setTimeout(() => isl.style.width = 'min(368px, calc(100% - 20px))', 160);
+      }
+    }
+    vr.addEventListener('input', () => updateVolumeStage(+vr.value, true));
+
+    /* ---------- download + timer demo ---------- */
+    let dl = 0, tmr = 299;
+    const C = 50.27;
+    setInterval(() => {
+      dl = dl >= 100 ? 0 : Math.min(100, dl + 2 + Math.random() * 4);
+      const p = Math.round(dl);
+      document.getElementById('dlRing').style.strokeDashoffset = C - C * p / 100;
+      document.getElementById('dlBar').style.width = p + '%';
+      const done = p >= 100;
+      document.getElementById('dlNum').textContent = done ? t('dl_done_short') : p + '%';
+      document.getElementById('dlNum').style.color = done ? '#34c759' : '#3d9bff';
+      document.getElementById('dlRing').style.stroke = done ? '#34c759' : '#3d9bff';
+      document.getElementById('dlState').textContent = done ? t('dl_done_full') : `${(8 + Math.random() * 14).toFixed(1)} MB/s`;
+    }, 400);
+    setInterval(() => {
+      tmr = tmr <= 0 ? 299 : tmr - 1;
+      document.getElementById('tmr').textContent = `${String(Math.floor(tmr / 60)).padStart(2, '0')}:${String(tmr % 60).padStart(2, '0')}`;
+    }, 1000);
+
+    /* ---------- multi-activity demo ---------- */
+    const bL = document.getElementById('bL'), bR = document.getElementById('bR'), dn = document.getElementById('duoNote');
+    let duo = 0;
+    function renderDuoNote() {
+      dn.textContent = [t('duo_1'), t('duo_2'), t('duo_3')][duo];
+    }
+    setInterval(() => {
+      duo = (duo + 1) % 3;
+      bR.classList.toggle('show', duo >= 1);
+      bL.classList.toggle('show', duo >= 2);
+      renderDuoNote();
+    }, 2200);
+
+    /* ---------- style toggle demo ---------- */
+    function setStyle(mode, btn) {
+      document.querySelectorAll('.seg button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const isl = document.getElementById('styleIsland');
+      isl.classList.toggle('floating', mode === 'float');
+      isl.style.top = mode === 'float' ? '38px' : '0';
+      isl.style.width = mode === 'float' ? 'min(230px, calc(100% - 28px))' : 'min(250px, calc(100% - 24px))';
+      isl.style.height = mode === 'float' ? '34px' : '30px';
+    }
+
+    /* ---------- Apply Language ---------- */
+    function setLang(next) {
+      lang = next === 'en' ? 'en' : 'vi';
+      storeSet('dip_lang', lang);
+      document.documentElement.lang = lang;
+      document.title = t('page_title');
+      document.getElementById('langVi').classList.toggle('on', lang === 'vi');
+      document.getElementById('langEn').classList.toggle('on', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        el.innerHTML = t(el.getAttribute('data-i18n-html'));
+      });
+
+      tick();
+      renderHeroCaptions();
+      renderDuoNote();
+      updateVolumeStage(+vr.value, false);
+    }
+
+    setLang(lang);
+    showState(0);
+    loop();
+    setInterval(tick, 30000);
+  </script>
+</body>
+</html>
