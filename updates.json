@@ -1,0 +1,34 @@
+{
+  "latestVersion": "1.0.0",
+  "releaseDate": "2026-12-15",
+  "downloadUrl": "./DynamixIslandPro-1.0.dmg",
+  "bannerEnabled": true,
+  "announcement": {
+    "vi": "Phiên bản 1.0.0 đã ra mắt — Chào mừng Liquid Glass, sóng nhạc 6 dải tần, thời tiết theo vị trí & phím tắt toàn cục ⌃⌥.",
+    "en": "Version 1.0.0 is live — Liquid Glass welcome, 6-band beat waveform, live local weather & global ⌃⌥ shortcuts."
+  },
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "title_vi": "Ra mắt Dynamix Island Pro 1.0",
+      "title_en": "Dynamix Island Pro 1.0 Release",
+      "items_vi": [
+        "Màn hình chào mừng không viền với chữ viết tay Liquid Glass 'xin chào' / 'hello'.",
+        "Giao diện Cài đặt tối giản hỗ trợ Light / Dark Mode và song ngữ VI / EN.",
+        "Nhạc đang phát với sóng âm 6 dải tần thật, điều khiển Play/Pause chuẩn macOS 26 cho YouTube, Brave, Safari, SimpMusic, Spotify & Apple Music.",
+        "Đảo Quay màn hình chuẩn iPhone (đồng hồ đỏ + nút Stop) và chống báo nhầm khi chụp ảnh màn hình.",
+        "Chấm bảo mật chuẩn iOS cho Camera, Micro và Định vị; tự động đo chuẩn kích thước tai thỏ vật lý của MacBook.",
+        "Glance dự báo thời tiết trực tiếp theo vị trí hiện tại và bộ phím tắt toàn cục ⌃⌥ không trùng hệ thống."
+      ],
+      "items_en": [
+        "Frameless Liquid Glass 'hello' / 'xin chào' calligraphy welcome screen.",
+        "Minimalist Settings UI with instant Light / Dark Mode and VI / EN language toggle.",
+        "Now Playing with 6-band live beat waveform and reliable macOS 26 Play/Pause across YouTube, Brave, Safari, SimpMusic, Spotify & Apple Music.",
+        "iPhone-style Screen Recording Live Activity (red timer + Stop button) with zero screenshot false positives.",
+        "Authentic iOS privacy indicator dots for Camera, Mic & Location, plus pixel-accurate physical MacBook Notch detection.",
+        "Live auto-location Glance weather and non-conflicting global ⌃⌥ keyboard shortcuts."
+      ]
+    }
+  ]
+}

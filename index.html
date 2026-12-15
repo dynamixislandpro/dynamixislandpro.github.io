@@ -63,6 +63,20 @@
     a { color: inherit; text-decoration: none; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
 
+    /* Update Announcement Banner (synced with updates.json & macOS App) */
+    .update-bar {
+      display: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 18px;
+      font-size: 13px;
+      color: var(--text);
+      text-align: center;
+    }
+    .update-bar.show { display: block; }
+    .update-bar a { text-decoration: underline; margin-left: 8px; color: var(--muted); }
+    .update-bar a:hover { color: var(--text); }
+
     /* ---------- Header ---------- */
     header {
       position: sticky; top: 0; z-index: 40;
@@ -518,6 +532,11 @@
 </head>
 <body>
 
+  <div class="update-bar" id="updateBar">
+    <span id="updateText"></span>
+    <a href="./changelog.html" data-i18n="nav_changelog">Changelog →</a>
+  </div>
+
   <header id="hdr">
     <div class="container bar">
       <a href="#" class="logo">
@@ -528,6 +547,7 @@
         <nav class="menu">
           <a href="#features" data-i18n="nav_features">Tính năng</a>
           <a href="#guide" data-i18n="nav_guide">Hướng dẫn</a>
+          <a href="./changelog.html" data-i18n="nav_changelog">Changelog</a>
           <a href="#specs" data-i18n="nav_specs">Thông số</a>
           <a href="#faq" data-i18n="nav_faq">Câu hỏi</a>
           <a href="./DynamixIslandPro-1.0.dmg" download="DynamixIslandPro-1.0.dmg" class="get" data-i18n="nav_download">Tải về</a>
@@ -755,7 +775,6 @@
           <h3 data-i18n="guide_shortcuts_h">Phím tắt toàn cục (mọi ứng dụng)</h3>
           <ul class="guide-list">
             <li><span data-i18n="gs_style">Đổi kiểu hiển thị (Đảo nổi ↔ Tai thỏ)</span><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd></span></li>
-            <li><span data-i18n="gs_lock">Mở Màn hình chờ (Ambient Lock Screen)</span><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span></li>
             <li><span data-i18n="gs_clip">Lịch sử Clipboard (DynaPaste)</span><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span></li>
             <li><span data-i18n="gs_drop">Kệ kéo thả &amp; Đổi tệp (DynaDrop)</span><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>D</kbd></span></li>
             <li><span data-i18n="gs_switch">Chuyển ứng dụng nhanh (DynaSwitcher)</span><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd></span></li>
@@ -831,7 +850,11 @@
   <footer>
     <div class="container">
       <span>© 2026 Dynamix Island Pro</span>
-      <span data-i18n="footer_meta">Phiên bản 1.0 · macOS 14+</span>
+      <span style="display:flex;gap:16px;align-items:center;">
+        <a href="./changelog.html">Changelog</a>
+        <a href="./admin.html">Admin</a>
+        <span data-i18n="footer_meta">Phiên bản 1.0 · macOS 14+</span>
+      </span>
     </div>
   </footer>
 
@@ -868,7 +891,7 @@
     const I18N = {
       vi: {
         page_title: 'Dynamix Island Pro cho macOS',
-        nav_features: 'Tính năng', nav_guide: 'Hướng dẫn', nav_specs: 'Thông số', nav_faq: 'Câu hỏi', nav_download: 'Tải về',
+        nav_features: 'Tính năng', nav_guide: 'Hướng dẫn', nav_changelog: 'Changelog', nav_specs: 'Thông số', nav_faq: 'Câu hỏi', nav_download: 'Tải về',
         hero_title: 'Vùng tai thỏ trên Mac,<br/><span>cuối cùng cũng có việc để làm.</span>',
         hero_lead: 'Dynamix Island Pro hiển thị nhạc đang phát, âm lượng, tệp đang tải và đồng hồ hẹn giờ ngay ở đỉnh màn hình — giống cách Dynamic Island hoạt động trên iPhone.',
         hero_cta: 'Tải về cho macOS', hero_more: 'Xem cách hoạt động ↓',
@@ -958,7 +981,7 @@
       },
       en: {
         page_title: 'Dynamix Island Pro for macOS',
-        nav_features: 'Features', nav_guide: 'Guide', nav_specs: 'Specs', nav_faq: 'FAQ', nav_download: 'Download',
+        nav_features: 'Features', nav_guide: 'Guide', nav_changelog: 'Changelog', nav_specs: 'Specs', nav_faq: 'FAQ', nav_download: 'Download',
         hero_title: 'The notch on your Mac,<br/><span>finally put to good use.</span>',
         hero_lead: 'Dynamix Island Pro brings Now Playing music, system volume wings, live downloads, and timers right to the top edge of your display — crafted natively like Dynamic Island on iPhone.',
         hero_cta: 'Download for macOS', hero_more: 'See how it works ↓',
@@ -1301,7 +1324,31 @@
       renderHeroCaptions();
       renderDuoNote();
       updateVolumeStage(+vr.value, false);
+      renderUpdateBanner();
     }
+
+    let updateFeedData = null;
+    function renderUpdateBanner() {
+      const bar = document.getElementById('updateBar');
+      const txt = document.getElementById('updateText');
+      if (!bar || !txt || !updateFeedData || !updateFeedData.bannerEnabled) {
+        if (bar) bar.classList.remove('show');
+        return;
+      }
+      const msg = (updateFeedData.announcement && (updateFeedData.announcement[lang] || updateFeedData.announcement.vi || updateFeedData.announcement.en)) || '';
+      if (msg) {
+        txt.textContent = msg;
+        bar.classList.add('show');
+      }
+    }
+    try {
+      const localOv = localStorage.getItem('dip_updates_override');
+      if (localOv) { updateFeedData = JSON.parse(localOv); }
+    } catch(_) {}
+    fetch('./updates.json', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && !storeGet('dip_updates_override', '')) { updateFeedData = d; renderUpdateBanner(); } })
+      .catch(() => {});
 
     setLang(lang);
     showState(0);

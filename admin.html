@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Update Publisher — Dynamix Island Pro</title>
+  <style>
+    :root {
+      --bg: #0a0a0b; --panel: #111113; --panel-2: #17171a; --line: rgba(255,255,255,0.08);
+      --line-2: rgba(255,255,255,0.16); --text: #ededef; --muted: #8b8b90;
+      --btn-bg: #f4f4f5; --btn-fg: #0a0a0b;
+    }
+    html[data-theme="light"] {
+      --bg: #f5f5f7; --panel: #ffffff; --panel-2: #f0f0f3; --line: rgba(0,0,0,0.08);
+      --line-2: rgba(0,0,0,0.16); --text: #111113; --muted: #5e5e66;
+      --btn-bg: #111113; --btn-fg: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; font-size: 14.5px; line-height: 1.5; padding: 36px 20px 80px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .top a { color: var(--muted); text-decoration: none; font-size: 13.5px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+    h1 { font-size: 24px; letter-spacing: -0.025em; margin-bottom: 6px; }
+    h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+    p.sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin: 12px 0 5px; }
+    input[type=text], input[type=password], textarea {
+      width: 100%; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 9px;
+      color: var(--text); font: inherit; padding: 9px 12px; outline: none;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px;
+      border-radius: 9px; border: 0; cursor: pointer; font: inherit; font-weight: 600;
+      background: var(--btn-bg); color: var(--btn-fg);
+    }
+    .btn-sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .status { margin-top: 12px; font-size: 13px; color: #34c759; }
+    .err { margin-top: 10px; font-size: 13px; color: #ff453a; }
+    .chk { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="./index.html">← Quay lại trang chủ</a>
+      <a href="./changelog.html">Xem Changelog →</a>
+    </div>
+
+    <div class="card" id="lockCard">
+      <h1>Admin Update Publisher</h1>
+      <p class="sub">Nhập mã Admin / Developer để tạo thông báo cập nhật đồng bộ giữa Web và App macOS.</p>
+      <div style="display:flex;gap:10px;max-width:360px;">
+        <input type="password" id="passInput" placeholder="Nhập mã admin..." onkeydown="if(event.key==='Enter')unlock()" />
+        <button class="btn" onclick="unlock()">Mở khoá</button>
+      </div>
+      <div id="lockErr" class="err"></div>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="card">
+        <h1>Thông báo cập nhật (App &amp; Web)</h1>
+        <p class="sub">Chỉnh sửa nội dung bên dưới rồi bấm <b>Lưu &amp; Xuất updates.json</b>. Thay tệp <code>updates.json</code> trong thư mục web là cả trang chủ, trang Changelog và app Dynamix Island Pro đều tự đồng bộ thông báo mới!</p>
+
+        <div class="row">
+          <div>
+            <label>Phiên bản mới nhất (Latest Version)</label>
+            <input type="text" id="ver" value="1.0.0" />
+          </div>
+          <div>
+            <label>Ngày phát hành</label>
+            <input type="text" id="relDate" value="2026-12-15" />
+          </div>
+        </div>
+
+        <label>Đường dẫn tải (.dmg)</label>
+        <input type="text" id="dlUrl" value="./DynamixIslandPro-1.0.dmg" />
+
+        <label class="chk"><input type="checkbox" id="bannerOn" checked /> Hiển thị thanh thông báo trên Web &amp; gửi thông báo vào App</label>
+
+        <label>Thông báo cập nhật (Tiếng Việt)</label>
+        <textarea id="msgVi"></textarea>
+
+        <label>Update Announcement (English)</label>
+        <textarea id="msgEn"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>Thêm mục mới vào Changelog (tuỳ chọn)</h2>
+        <div class="row">
+          <div>
+            <label>Tiêu đề bản cập nhật (VI)</label>
+            <input type="text" id="clTitleVi" placeholder="VD: Cập nhật 1.1 — Tối ưu hiệu năng" />
+          </div>
+          <div>
+            <label>Release Title (EN)</label>
+            <input type="text" id="clTitleEn" placeholder="e.g. Version 1.1 — Performance Update" />
+          </div>
+        </div>
+        <label>Danh sách thay đổi VI (mỗi dòng 1 mục)</label>
+        <textarea id="clItemsVi" placeholder="- Cải thiện tốc độ...&#10;- Sửa lỗi..."></textarea>
+        <label>Changelog items EN (one per line)</label>
+        <textarea id="clItemsEn" placeholder="- Faster animations...&#10;- Bug fixes..."></textarea>
+
+        <div class="actions">
+          <button class="btn" onclick="saveAndExport()">Lưu &amp; Xuất updates.json</button>
+          <button class="btn btn-sec" onclick="resetPreview()">Xoá bản xem trước cục bộ</button>
+        </div>
+        <div id="saveStatus" class="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('dip_theme') || 'dark'); } catch(_) {}
+    let currentFeed = { latestVersion: '1.0.0', releaseDate: '2026-12-15', downloadUrl: './DynamixIslandPro-1.0.dmg', bannerEnabled: true, announcement: { vi: '', en: '' }, changelog: [] };
+
+    function unlock() {
+      const v = document.getElementById('passInput').value.trim();
+      if (v === '14032009') {
+        document.getElementById('lockCard').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        loadFeed();
+      } else {
+        document.getElementById('lockErr').textContent = 'Mã admin không đúng.';
+      }
+    }
+
+    function fillForm(d) {
+      currentFeed = d;
+      document.getElementById('ver').value = d.latestVersion || '1.0.0';
+      document.getElementById('relDate').value = d.releaseDate || '';
+      document.getElementById('dlUrl').value = d.downloadUrl || './DynamixIslandPro-1.0.dmg';
+      document.getElementById('bannerOn').checked = !!d.bannerEnabled;
+      document.getElementById('msgVi').value = (d.announcement && d.announcement.vi) || '';
+      document.getElementById('msgEn').value = (d.announcement && d.announcement.en) || '';
+    }
+
+    function loadFeed() {
+      try {
+        const local = localStorage.getItem('dip_updates_override');
+        if (local) { fillForm(JSON.parse(local)); return; }
+      } catch(_) {}
+      fetch('./updates.json', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) fillForm(d); })
+        .catch(() => {});
+    }
+
+    function saveAndExport() {
+      const ver = document.getElementById('ver').value.trim() || '1.0.0';
+      const relDate = document.getElementById('relDate').value.trim();
+      const next = {
+        latestVersion: ver,
+        releaseDate: relDate,
+        downloadUrl: document.getElementById('dlUrl').value.trim() || './DynamixIslandPro-1.0.dmg',
+        bannerEnabled: document.getElementById('bannerOn').checked,
+        announcement: {
+          vi: document.getElementById('msgVi').value.trim(),
+          en: document.getElementById('msgEn').value.trim()
+        },
+        changelog: Array.isArray(currentFeed.changelog) ? [...currentFeed.changelog] : []
+      };
+
+      const tVi = document.getElementById('clTitleVi').value.trim();
+      const tEn = document.getElementById('clTitleEn').value.trim();
+      if (tVi || tEn) {
+        const iVi = document.getElementById('clItemsVi').value.split('\n').map(s => s.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+        const iEn = document.getElementById('clItemsEn').value.split('\n').map(s => s.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+        next.changelog.unshift({ version: ver, date: relDate, title_vi: tVi || tEn, title_en: tEn || tVi, items_vi: iVi, items_en: iEn.length ? iEn : iVi });
+        document.getElementById('clTitleVi').value = '';
+        document.getElementById('clTitleEn').value = '';
+        document.getElementById('clItemsVi').value = '';
+        document.getElementById('clItemsEn').value = '';
+      }
+
+      currentFeed = next;
+      const jsonStr = JSON.stringify(next, null, 2);
+      try { localStorage.setItem('dip_updates_override', jsonStr); } catch(_) {}
+
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'updates.json';
+      a.click();
+
+      document.getElementById('saveStatus').textContent = 'Đã lưu xem trước cục bộ & tải xuống updates.json! Copy file này đè vào thư mục web là cả Web và App sẽ đồng bộ ngay.';
+    }
+
+    function resetPreview() {
+      try { localStorage.removeItem('dip_updates_override'); } catch(_) {}
+      document.getElementById('saveStatus').textContent = 'Đã xoá bản xem trước cục bộ (đang đọc trực tiếp từ updates.json).';
+      loadFeed();
+    }
+  </script>
+</body>
+</html>
