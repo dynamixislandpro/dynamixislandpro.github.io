@@ -107,10 +107,30 @@
         <textarea id="clItemsEn" placeholder="- Faster animations...&#10;- Bug fixes..."></textarea>
 
         <div class="actions">
-          <button class="btn" onclick="saveAndExport()">Lưu &amp; Xuất updates.json</button>
-          <button class="btn btn-sec" onclick="resetPreview()">Xoá bản xem trước cục bộ</button>
+          <button class="btn" id="ghPublishBtn" onclick="publishToGitHub()">Đăng trực tiếp lên GitHub</button>
+          <button class="btn btn-sec" onclick="saveAndExport()">Tải updates.json</button>
+          <button class="btn btn-sec" onclick="resetPreview()">Xoá xem trước cục bộ</button>
         </div>
         <div id="saveStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Kết nối GitHub (Đăng 1 chạm, không cần tải file)</h2>
+        <div class="row">
+          <div>
+            <label>GitHub Repo (owner/repo)</label>
+            <input type="text" id="ghRepo" value="dynamixislandpro/dynamixislandpro.github.io" />
+          </div>
+          <div>
+            <label>Branch</label>
+            <input type="text" id="ghBranch" value="main" />
+          </div>
+        </div>
+        <label>GitHub Personal Access Token (chỉ lưu trên trình duyệt của bạn, quyền Contents: Read &amp; Write)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_..." />
+        <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+          Tạo 1 lần tại GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens (chọn repo <b>dynamixislandpro.github.io</b>, quyền <b>Contents: Read and write</b>). Sau khi nhập, mỗi lần bấm <b>Đăng trực tiếp lên GitHub</b> web &amp; app sẽ tự cập nhật sau ~30 giây!
+        </p>
       </div>
     </div>
   </div>
@@ -124,6 +144,14 @@
       if (v === '14032009') {
         document.getElementById('lockCard').style.display = 'none';
         document.getElementById('adminPanel').style.display = 'block';
+        try {
+          const savedTok = localStorage.getItem('dip_gh_token');
+          const savedRepo = localStorage.getItem('dip_gh_repo');
+          const savedBranch = localStorage.getItem('dip_gh_branch');
+          if (savedTok) document.getElementById('ghToken').value = savedTok;
+          if (savedRepo) document.getElementById('ghRepo').value = savedRepo;
+          if (savedBranch) document.getElementById('ghBranch').value = savedBranch;
+        } catch(_) {}
         loadFeed();
       } else {
         document.getElementById('lockErr').textContent = 'Mã admin không đúng.';
@@ -151,7 +179,7 @@
         .catch(() => {});
     }
 
-    function saveAndExport() {
+    function buildFeedObject() {
       const ver = document.getElementById('ver').value.trim() || '1.0.0';
       const relDate = document.getElementById('relDate').value.trim();
       const next = {
@@ -181,14 +209,90 @@
       currentFeed = next;
       const jsonStr = JSON.stringify(next, null, 2);
       try { localStorage.setItem('dip_updates_override', jsonStr); } catch(_) {}
+      return jsonStr;
+    }
 
+    async function publishToGitHub() {
+      const statusEl = document.getElementById('saveStatus');
+      const btn = document.getElementById('ghPublishBtn');
+      const token = document.getElementById('ghToken').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim() || 'dynamixislandpro/dynamixislandpro.github.io';
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+
+      if (!token) {
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = 'Vui lòng nhập GitHub Personal Access Token ở khung "Kết nối GitHub" bên dưới (chỉ cần nhập 1 lần).';
+        return;
+      }
+
+      try {
+        localStorage.setItem('dip_gh_token', token);
+        localStorage.setItem('dip_gh_repo', repo);
+        localStorage.setItem('dip_gh_branch', branch);
+      } catch(_) {}
+
+      const jsonStr = buildFeedObject();
+      btn.disabled = true;
+      btn.textContent = 'Đang đăng lên GitHub...';
+      statusEl.style.color = 'var(--muted)';
+      statusEl.textContent = 'Đang đồng bộ updates.json lên GitHub...';
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/updates.json`;
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const utf8Bytes = new TextEncoder().encode(jsonStr + '\n');
+        let bin = '';
+        utf8Bytes.forEach(b => bin += String.fromCharCode(b));
+        const contentBase64 = btoa(bin);
+
+        const body = {
+          message: `Update updates.json (v${currentFeed.latestVersion})`,
+          content: contentBase64,
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+
+        try { localStorage.removeItem('dip_updates_override'); } catch(_) {}
+        statusEl.style.color = '#10b981';
+        statusEl.textContent = 'Đã đăng thành công lên GitHub! Web & App sẽ tự động đồng bộ sau khoảng 30 giây.';
+      } catch (e) {
+        statusEl.style.color = '#ef4444';
+        statusEl.textContent = 'Lỗi đăng GitHub: ' + (e.message || e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng trực tiếp lên GitHub';
+      }
+    }
+
+    function saveAndExport() {
+      const jsonStr = buildFeedObject();
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'updates.json';
       a.click();
 
-      document.getElementById('saveStatus').textContent = 'Đã lưu xem trước cục bộ & tải xuống updates.json! Copy file này đè vào thư mục web là cả Web và App sẽ đồng bộ ngay.';
+      const statusEl = document.getElementById('saveStatus');
+      statusEl.style.color = '#10b981';
+      statusEl.textContent = 'Đã lưu xem trước cục bộ & tải xuống updates.json!';
     }
 
     function resetPreview() {
