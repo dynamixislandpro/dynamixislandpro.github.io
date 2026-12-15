@@ -1,13 +1,35 @@
 {
-  "latestVersion": "1.0.0",
+  "latestVersion": "1.0.0-beta",
   "releaseDate": "2026-12-15",
-  "downloadUrl": "./DynamixIslandPro-1.0.dmg",
+  "downloadUrl": "./DynamixIslandPro-1.0.0-beta.dmg",
   "bannerEnabled": true,
   "announcement": {
-    "vi": "Phiên bản 1.0.0 đã ra mắt — Chào mừng Liquid Glass, sóng nhạc 6 dải tần, thời tiết theo vị trí & phím tắt toàn cục ⌃⌥.",
-    "en": "Version 1.0.0 is live — Liquid Glass welcome, 6-band beat waveform, live local weather & global ⌃⌥ shortcuts."
+    "vi": "Phiên bản 1.0.0-beta đã ra mắt — Chào mừng Liquid Glass, sóng nhạc 6 dải tần, thời tiết theo vị trí & phím tắt toàn cục ⌃⌥.",
+    "en": "Version 1.0.0-beta is live — Liquid Glass welcome, 6-band beat waveform, live local weather & global ⌃⌥ shortcuts."
   },
   "changelog": [
+    {
+      "version": "1.0.0-beta",
+      "date": "2026-12-15",
+      "title_vi": "Phiên bản 1.0 Beta — Ra mắt thử nghiệm",
+      "title_en": "Version 1.0 Beta — Public Preview",
+      "items_vi": [
+        "Giao diện Dynamic Island & Notch mượt mà, tối ưu hiệu năng cho macOS 14–26",
+        "Nhận diện nhạc thời gian thực (Apple Music, Spotify, YouTube Music, SimpMusic...) kèm sóng nhạc 6 dải tần theo nhịp",
+        "Thanh HUD hệ thống: Âm lượng, Độ sáng, Sạc pin, AirPods, Focus, Wi-Fi/Bluetooth & Ghi màn hình",
+        "Dự báo thời tiết theo vị trí hiện tại, Khay kéo thả tệp, Lịch sử Clipboard & Hẹn giờ",
+        "Hỗ trợ song ngữ Việt / Anh, chế độ Sáng / Tối và bộ phím tắt toàn cục ⌃⌥",
+        "Các tính năng đang trong giai đoạn thử nghiệm nên sẽ không ổn định trong quá trình sử dụng"
+      ],
+      "items_en": [
+        "Smooth native Dynamic Island & Notch UI optimized for macOS 14–26",
+        "Real-time Now Playing (Apple Music, Spotify, YouTube Music, SimpMusic...) with 6-band live beat waveform",
+        "System HUDs: Volume, Brightness, Charging, AirPods, Focus, Wi-Fi/Bluetooth & Screen Recording",
+        "Live local weather glance, Drop Shelf, Clipboard History & Timer",
+        "Bilingual VI / EN, Light / Dark mode, and global ⌃⌥ shortcuts",
+        "These features are in the testing phase, so they may be unstable during use."
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-15",
